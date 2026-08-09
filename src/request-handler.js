@@ -31,17 +31,28 @@ export function handleSocket(socket) {
             headers[key] = value;
         }
 
+        // Переменные для итогового статуса и тела ответа
         let status;
         let body;
 
         if (path === '/') {
-            status = '200 OK';
-            body = 'raw net server\n';
+            if (method !== 'GET') {
+                status = '405 Method Not Allowed';
+                body = 'method not allowed\n';
+            } else {
+                status = '200 OK';
+                body = 'raw net server\n';
+            }
         } else if (path === '/headers') {
-            status = '200 OK';
-            body = Object.entries(headers)
-                .map(([key, value]) => `${key}: ${value}`)
-                .join('\n') + '\n';
+            if (method !== 'GET') {
+                status = '405 Method Not Allowed';
+                body = 'method not allowed\n';
+            } else {
+                status = '200 OK';
+                body = Object.entries(headers)
+                    .map(([key, value]) => `${key}: ${value}`)
+                    .join('\n') + '\n';
+            }
         } else {
             status = '404 Not Found';
             body = 'not found\n';
